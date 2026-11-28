@@ -52,7 +52,7 @@ export const COMMERCE = {
     holder: "Antonio Damián Tejerina",
     /** CBU o CVU de la cuenta */
     cbu: "0000168300000003622588",
-    alias: "mlb14",
+    alias: "mlb14.",
     discountPercent: 5,
   },
 };
