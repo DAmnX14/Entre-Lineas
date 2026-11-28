@@ -274,3 +274,14 @@ export async function testEmailAction(_: AdminState, f: FormData): Promise<Admin
     return { error: `No se pudo enviar: ${e instanceof Error ? e.message : String(e)}` };
   }
 }
+
+/* ------------------------------------------------------ Arrepentimientos */
+
+export async function revocationStatusAction(f: FormData) {
+  await requireAdmin();
+  const { setRevocationStatus } = await import("../repo");
+  const status = String(f.get("status"));
+  if (!["recibida", "en_curso", "resuelta"].includes(status)) return;
+  setRevocationStatus(Number(f.get("id")), status as "recibida" | "en_curso" | "resuelta");
+  revalidatePath("/admin/mensajes");
+}

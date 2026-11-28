@@ -834,3 +834,36 @@ export function salesStats(days = 30) {
   }
   return { totals, byFormat, series, top, byStatus, lowStock };
 }
+
+/* ------------------------------------------------------- Arrepentimiento */
+
+export type Revocation = {
+  id: number;
+  code: string;
+  order_number: string;
+  order_found: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  reason: string | null;
+  status: "recibida" | "en_curso" | "resuelta";
+  created_at: string;
+};
+
+export function createRevocation(r: { orderNumber: string; name: string; email: string; phone?: string; reason?: string }) {
+  const order = getOrderByNumber(r.orderNumber.trim().toUpperCase());
+  const d = new Date();
+  const code = `ARR-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+  db()
+    .prepare("INSERT INTO revocations (code,order_number,order_found,name,email,phone,reason) VALUES (?,?,?,?,?,?,?)")
+    .run(code, r.orderNumber.trim().toUpperCase(), order ? 1 : 0, r.name, r.email.toLowerCase(), r.phone || null, r.reason || null);
+  return { code, order };
+}
+
+export function listRevocations() {
+  return db().prepare("SELECT * FROM revocations ORDER BY id DESC LIMIT 200").all() as Revocation[];
+}
+
+export function setRevocationStatus(id: number, status: Revocation["status"]) {
+  db().prepare("UPDATE revocations SET status=? WHERE id=?").run(status, id);
+}

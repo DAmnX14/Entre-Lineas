@@ -141,6 +141,18 @@ CREATE TABLE IF NOT EXISTS testimonials (
   approved INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS revocations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code TEXT NOT NULL UNIQUE,
+  order_number TEXT NOT NULL,
+  order_found INTEGER NOT NULL DEFAULT 0,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT,
+  reason TEXT,
+  status TEXT NOT NULL DEFAULT 'recibida',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,

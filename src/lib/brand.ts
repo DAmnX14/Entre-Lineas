@@ -34,6 +34,19 @@ export const BRAND = {
   siteUrl: cleanSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
 };
 
+/** Datos legales del vendedor. Los campos vacíos no se muestran en la web. */
+export const LEGAL = {
+  owner: "Antonio Damián Tejerina",
+  /** CUIT, cuando esté la inscripción en ARCA */
+  cuit: "",
+  /** Domicilio legal o comercial */
+  address: "",
+  /** Fecha de la última actualización de términos y privacidad */
+  updated: "28 de noviembre de 2026",
+  consumerComplaintsUrl: "https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario",
+  revocationDays: 10,
+};
+
 export const LOGO = {
   /** Logo completo (libro, nombre y frase) */
   full: "/brand/logo.webp",

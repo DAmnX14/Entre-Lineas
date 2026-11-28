@@ -1,7 +1,8 @@
-import { listMessages, listOutbox, listSubscribers } from "@/lib/repo";
+import { getOrderByNumber, listMessages, listOutbox, listRevocations, listSubscribers } from "@/lib/repo";
+import Link from "next/link";
 import { date } from "@/lib/format";
 import { mailConfigured } from "@/lib/mailer";
-import { retryEmailAction } from "@/lib/actions/admin";
+import { retryEmailAction, revocationStatusAction } from "@/lib/actions/admin";
 import { TestEmailForm } from "./TestEmailForm";
 
 const STATUS: Record<string, [string, string]> = {
@@ -15,9 +16,46 @@ export default function MessagesAdmin() {
   const messages = listMessages();
   const subs = listSubscribers();
   const outbox = listOutbox();
+  const revocations = listRevocations();
   return (
     <div className="space-y-10">
       <h1 className="text-4xl">Mensajes y correos</h1>
+      <section>
+        <h2 className="text-2xl">Arrepentimientos</h2>
+        <p className="mt-1 text-sm text-ink-soft">Solicitudes del Botón de arrepentimiento. Hay que contactar al cliente dentro de las 24 horas.</p>
+        <ul className="mt-3 space-y-2">
+          {revocations.length === 0 && <li className="text-sm text-ink-soft">No hay solicitudes.</li>}
+          {revocations.map((r) => {
+            const order = r.order_found ? getOrderByNumber(r.order_number) : null;
+            return (
+              <li key={r.id} className={`rounded-lg p-4 text-sm ${r.status === "resuelta" ? "bg-paper/60 opacity-70" : "bg-paper"}`}>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="font-semibold">
+                    <span className="font-mono">{r.code}</span> · pedido{" "}
+                    {order ? <Link className="link" href={`/admin/pedidos/${order.id}`}>{r.order_number}</Link> : <span className="text-clay-deep">{r.order_number} (no encontrado)</span>}
+                  </p>
+                  <span className="text-ink-soft">{date(r.created_at)}</span>
+                </div>
+                <p className="mt-1">
+                  {r.name} · <a className="link" href={`mailto:${r.email}`}>{r.email}</a>
+                  {r.phone && ` · ${r.phone}`}
+                </p>
+                {r.reason && <p className="mt-1 text-ink-soft">«{r.reason}»</p>}
+                <form action={revocationStatusAction} className="mt-2 flex items-center gap-2">
+                  <input type="hidden" name="id" value={r.id} />
+                  <label className="sr-only" htmlFor={`st-${r.id}`}>Estado</label>
+                  <select id={`st-${r.id}`} name="status" defaultValue={r.status} className="rounded-full border border-line bg-cream px-3 py-1">
+                    <option value="recibida">Recibida</option>
+                    <option value="en_curso">En curso</option>
+                    <option value="resuelta">Resuelta</option>
+                  </select>
+                  <button className="text-sm font-semibold underline">Guardar</button>
+                </form>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
       <section>
         <h2 className="text-2xl">Mensajes de contacto</h2>
         <ul className="mt-3 space-y-2">

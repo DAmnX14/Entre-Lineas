@@ -70,6 +70,10 @@ export const FAQ_GROUPS: { title: string; items: { q: string; a: string }[] }[] 
         a: `Tarjetas de crédito y débito, cuotas y dinero en cuenta a través de Mercado Pago, y transferencia bancaria con ${COMMERCE.bankTransfer.discountPercent}% de descuento.`,
       },
       {
+        q: "¿Me puedo arrepentir de la compra?",
+        a: "Sí. Tenés 10 días corridos desde que recibiste el producto. Hacelo desde el Botón de arrepentimiento, al pie de cualquier página: te enviamos un código de trámite y coordinamos la devolución sin costo. Los PDF ya descargados y los libros con tu dedicatoria impresa pueden estar exceptuados.",
+      },
+      {
         q: "¿Puedo usar un cupón?",
         a: "Sí, se carga en el carrito o en el checkout. Los cupones no son acumulables.",
       },

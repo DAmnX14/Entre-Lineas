@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND, LOGO } from "@/lib/brand";
+import { BRAND, LEGAL, LOGO } from "@/lib/brand";
 import { CATEGORIES } from "@/lib/content/taxonomy";
 
 export function Footer() {
@@ -56,9 +56,22 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-cream/10">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-cream/55 sm:px-6">
-          © {new Date().getFullYear()} {BRAND.name}. Precios en pesos argentinos, IVA incluido.
-        </p>
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-xs text-cream/60 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+          <p>
+            © {new Date().getFullYear()} {BRAND.name}
+            {LEGAL.cuit && ` · CUIT ${LEGAL.cuit}`}. Precios finales en pesos argentinos.
+          </p>
+          <nav aria-label="Información legal" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/arrepentimiento" className="rounded-full border border-cream/40 px-3 py-1.5 font-semibold text-cream hover:bg-cream hover:text-ink">
+              Botón de arrepentimiento
+            </Link>
+            <Link href="/terminos" className="hover:text-white">Términos y condiciones</Link>
+            <Link href="/privacidad" className="hover:text-white">Política de privacidad</Link>
+            <a href={LEGAL.consumerComplaintsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+              Defensa de las y los consumidores. Para reclamos ingrese aquí
+            </a>
+          </nav>
+        </div>
       </div>
     </footer>
   );

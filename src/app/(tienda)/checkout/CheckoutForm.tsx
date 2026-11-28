@@ -356,7 +356,17 @@ export function CheckoutForm({
         <button className="btn btn-primary mt-5 w-full text-base" disabled={sending || !quote || quote.errors.length > 0}>
           {sending ? "Creando tu pedido…" : payment === "mercadopago" ? "Pagar con Mercado Pago" : "Confirmar pedido"}
         </button>
-        <p className="mt-3 text-center text-xs text-ink-soft">Tus datos viajan cifrados. No guardamos datos de tarjetas.</p>
+        <p className="mt-3 text-center text-xs text-ink-soft">
+          Al confirmar aceptás los{" "}
+          <Link href="/terminos" className="underline" target="_blank">
+            Términos y condiciones
+          </Link>{" "}
+          y la{" "}
+          <Link href="/privacidad" className="underline" target="_blank">
+            Política de privacidad
+          </Link>
+          . Tus datos viajan cifrados y no guardamos datos de tarjetas.
+        </p>
       </aside>
     </form>
   );
