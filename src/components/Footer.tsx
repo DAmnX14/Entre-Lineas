@@ -11,10 +11,20 @@ export function Footer() {
           <img src={LOGO.light} alt={`${BRAND.name}: ${BRAND.tagline}`} width={1000} height={487} className="w-full max-w-[17rem]" />
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-cream/70">{BRAND.description}</p>
           <div className="mt-6 flex gap-4 text-sm">
-            <a href={BRAND.social.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-white">Instagram</a>
-            <a href={BRAND.social.tiktok} target="_blank" rel="noopener noreferrer" className="hover:text-white">TikTok</a>
-            <a href={BRAND.social.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-white">Facebook</a>
-            <a href={BRAND.social.pinterest} target="_blank" rel="noopener noreferrer" className="hover:text-white">Pinterest</a>
+            {(
+              [
+                ["Instagram", BRAND.social.instagram],
+                ["TikTok", BRAND.social.tiktok],
+                ["Facebook", BRAND.social.facebook],
+                ["Pinterest", BRAND.social.pinterest],
+              ] as const
+            )
+              .filter(([, href]) => href)
+              .map(([label, href]) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                  {label}
+                </a>
+              ))}
           </div>
         </div>
         <div>

@@ -24,11 +24,12 @@ export const BRAND = {
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hola@entrelineas.com.ar",
   /** Número de WhatsApp Business en formato internacional, sin + ni espacios. */
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? "5491100000000",
+  /** Enlaces a los perfiles de la marca. Los que queden vacíos no se muestran. */
   social: {
-    instagram: "https://www.instagram.com/",
-    tiktok: "https://www.tiktok.com/",
-    facebook: "https://www.facebook.com/",
-    pinterest: "https://www.pinterest.com/",
+    instagram: "",
+    tiktok: "",
+    facebook: "",
+    pinterest: "",
   },
   siteUrl: cleanSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
 };
