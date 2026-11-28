@@ -49,9 +49,10 @@ export const COMMERCE = {
   pdfLinkDays: 30,
   pdfMaxDownloads: 10,
   bankTransfer: {
-    holder: "Entre Líneas",
-    cbu: "0000000000000000000000",
-    alias: "ENTRE.LINEAS",
+    holder: "Antonio Damián Tejerina",
+    /** CBU o CVU de la cuenta */
+    cbu: "0000168300000003622588",
+    alias: "mlb14",
     discountPercent: 5,
   },
 };

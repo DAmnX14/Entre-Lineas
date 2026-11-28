@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Escena para generar las fotos de producto. La completa scripts/mockups/generate.mts -->
+<style>
+@font-face { font-family: "Newsreader"; src: url("../../node_modules/@fontsource/newsreader/files/newsreader-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "Newsreader"; src: url("../../node_modules/@fontsource/newsreader/files/newsreader-latin-400-italic.woff2"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Newsreader"; src: url("../../node_modules/@fontsource/newsreader/files/newsreader-latin-500-normal.woff2"); font-weight: 500; }
+@font-face { font-family: "Caveat"; src: url("../../node_modules/@fontsource/caveat/files/caveat-latin-400-normal.woff2"); }
+@font-face { font-family: "Figtree"; src: url("../../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2"); font-weight: 300 900; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1200px; height: 1200px; overflow: hidden; }
+body { font-family: "Figtree", sans-serif; }
+
+/* Mesa de lino ---------------------------------------------------------- */
+.table {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 30% 22%, rgba(255,250,240,.55), transparent 70%),
+    radial-gradient(ellipse 90% 80% at 50% 50%, transparent 55%, rgba(70,48,30,.22) 100%),
+    repeating-linear-gradient(0deg, rgba(120,95,70,.05) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(120,95,70,.045) 0 1px, transparent 1px 5px),
+    var(--table, #e7dccb);
+}
+.table::after { /* grano */
+  content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .28  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Tela de la tapa ----------------------------------------------------- */
+.cloth {
+  background-color: var(--cloth);
+  background-image:
+    linear-gradient(118deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 38%, rgba(0,0,0,0) 60%, rgba(0,0,0,.16) 100%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 1px, transparent 1px 3px);
+}
+.cloth::after {
+  content: ""; position: absolute; inset: 0; mix-blend-mode: overlay; opacity: .55; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.55'/></svg>");
+}
+
+/* Libro cerrado --------------------------------------------------------- */
+.book {
+  position: absolute; width: 500px; height: 706px; left: 330px; top: 214px;
+  transform: rotate(-5deg);
+}
+.book .back { position: absolute; inset: 0; transform: translate(14px, 16px); border-radius: 4px 9px 9px 4px; filter: brightness(.82); }
+.book .pages {
+  position: absolute; left: 6px; top: 10px; right: -6px; bottom: -8px; border-radius: 2px 6px 6px 2px;
+  background: repeating-linear-gradient(90deg, #f7f0e3 0 1px, #e5dac7 1px 2px);
+  transform: translate(3px, 3px);
+}
+.book .pages.bottom { background: repeating-linear-gradient(0deg, #f7f0e3 0 1px, #e3d8c4 1px 2px); }
+.book .front {
+  position: absolute; inset: 0; border-radius: 4px 9px 9px 4px; overflow: hidden;
+  box-shadow: inset 10px 0 14px -6px rgba(0,0,0,.35), inset -2px -2px 0 rgba(0,0,0,.15), inset 1px 1px 0 rgba(255,255,255,.18);
+  color: var(--ink);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 150px 64px 54px;
+}
+.book .shadow {
+  position: absolute; inset: 0; transform: translate(34px, 40px); border-radius: 12px;
+  background: rgba(50,32,20,.55); filter: blur(28px);
+}
+.frame { position: absolute; inset: 28px; border: 1.5px solid var(--ink); opacity: .55; border-radius: 3px; }
+.frame.inner { inset: 36px; border-width: 1px; opacity: .35; }
+.title { position: relative; font-family: "Newsreader"; font-weight: 400; font-size: var(--tsize, 54px); line-height: 1.06; letter-spacing: -.01em;
+  text-shadow: 0 1px 0 rgba(0,0,0,.28), 0 -1px 0 rgba(255,255,255,.12); }
+.tagline { position: relative; margin-top: 18px; font-family: "Newsreader"; font-style: italic; font-size: 21px; opacity: .85; max-width: 330px; }
+.flourish { position: relative; margin-top: 30px; width: 150px; opacity: .8; }
+.logo { position: relative; margin-top: auto; width: 150px; opacity: .92; }
+.sprig-corner { position: absolute; width: 74px; opacity: .45; }
+.ribbon { position: absolute; width: 22px; height: 120px; left: 360px; bottom: -96px; background: var(--ribbon);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%); box-shadow: 0 6px 10px rgba(0,0,0,.25); transform: rotate(3deg); }
+
+/* Polaroid -------------------------------------------------------------- */
+.polaroid { position: absolute; background: #fbf8f2; padding: 14px 14px 52px; box-shadow: 0 18px 26px -10px rgba(50,32,20,.45), 0 1px 2px rgba(0,0,0,.12); }
+.polaroid svg { display: block; width: 100%; }
+.polaroid .cap { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-family: "Caveat"; font-size: 26px; color: #3a2a1f; }
+.tape { position: absolute; width: 110px; height: 30px; background: var(--tape); opacity: .6; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+/* Lapicera -------------------------------------------------------------- */
+.pen { position: absolute; width: 440px; height: 22px; border-radius: 11px;
+  background: linear-gradient(180deg, #4a3a2e 0%, #2e231b 45%, #1f1712 100%); box-shadow: 0 14px 16px -6px rgba(30,20,12,.5); }
+.pen::before { content: ""; position: absolute; right: -54px; top: 3px; width: 60px; height: 16px; background: linear-gradient(180deg, #e8d7a8, #b89a5c 60%, #8a6f3c); clip-path: polygon(0 0, 70% 20%, 100% 50%, 70% 80%, 0 100%); }
+.pen::after { content: ""; position: absolute; left: 70px; top: -4px; width: 120px; height: 6px; border-radius: 3px; background: linear-gradient(180deg, #e9d9ad, #a88a52); }
+
+/* Ramita seca ----------------------------------------------------------- */
+.sprig { position: absolute; }
+
+/* Taza ------------------------------------------------------------------ */
+.cup { position: absolute; width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #5a3b26 0 46%, #f6f1e8 47% 58%, #e9e1d4 59% 62%, #f3ede3 63% 100%);
+  box-shadow: 0 30px 40px -14px rgba(50,32,20,.5), inset 0 0 0 1px rgba(0,0,0,.06); }
+.cup::after { content: ""; position: absolute; inset: 28%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.25), transparent 50%); }
+
+/* Libro abierto --------------------------------------------------------- */
+.spread { position: absolute; left: 76px; top: 210px; width: 1020px; height: 720px; transform: rotate(1.5deg); }
+.spread .cover { position: absolute; inset: -12px -14px; border-radius: 8px; }
+.spread .edge { position: absolute; top: 4px; bottom: -2px; width: 14px; background: repeating-linear-gradient(90deg, #f7f0e3 0 1px, #ddd1bd 1px 2px); }
+.spread .edge.l { left: -8px; border-radius: 4px 0 0 4px; }
+.spread .edge.r { right: -8px; border-radius: 0 4px 4px 0; }
+.page { position: absolute; top: 0; bottom: 0; width: 50%; background: #fbf7f0; padding: 62px 58px 50px; overflow: hidden; }
+.page.l { left: 0; border-radius: 4px 0 0 4px; background: linear-gradient(90deg, #f6efe3 0%, #fbf7f0 8%, #fbf7f0 82%, #e9e0d0 100%); }
+.page.r { right: 0; border-radius: 0 4px 4px 0; background: linear-gradient(90deg, #e3d9c8 0%, #f7f1e6 14%, #fbf7f0 30%, #fbf7f0 94%, #f3ece0 100%); }
+.spread .gutter { position: absolute; left: 50%; top: 0; bottom: 0; width: 60px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, rgba(80,55,35,.18) 48%, rgba(80,55,35,.28) 50%, rgba(80,55,35,.12) 53%, transparent); }
+.spread .drop { position: absolute; inset: 0; transform: translate(26px, 34px); border-radius: 12px; background: rgba(50,32,20,.5); filter: blur(30px); }
+.chapter { font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+.q { margin-top: 14px; font-family: "Newsreader"; font-size: 27px; line-height: 1.22; color: #3a2a1f; }
+.lines { margin-top: 22px; position: relative; background-image: repeating-linear-gradient(to bottom, transparent 0 41px, #dccfbd 41px 42px); }
+.answer { font-family: "Caveat"; font-size: 31px; line-height: 42px; color: #2f3f66; padding-top: 4px; transform: rotate(-.4deg); }
+.date { position: absolute; right: 58px; bottom: 34px; font-size: 11px; color: #8a7666; }
+.date b { font-family: "Caveat"; font-weight: 400; font-size: 22px; color: #2f3f66; }
+.heart { display: inline-block; width: 12px; color: var(--accent); margin-right: 6px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const D = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+document.documentElement.style.setProperty("--cloth", D.cloth);
+document.documentElement.style.setProperty("--ink", D.ink);
+document.documentElement.style.setProperty("--accent", D.accent);
+document.documentElement.style.setProperty("--ribbon", D.ribbon);
+document.documentElement.style.setProperty("--tape", D.tape);
+document.documentElement.style.setProperty("--table", D.table);
+document.documentElement.style.setProperty("--tsize", D.titleSize + "px");
+
+const flourish = `<svg viewBox="0 0 160 20" class="flourish"><path d="M2 10 C 20 2, 40 2, 66 10 C 74 14, 78 6, 80 10 C 82 14, 86 6, 94 10 C 120 18, 140 18, 158 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+const sprig = (flip, color) => `<svg viewBox="0 0 100 50" style="transform:${flip ? "scaleX(-1)" : "none"}"><path d="M4 44 C 30 30, 60 16, 98 8" fill="none" stroke="${color}" stroke-width="1.6"/>${[[20,34,-12,-14],[34,27,-6,-18],[34,27,8,14],[52,20,-2,-18],[52,20,12,12],[70,14,4,-16],[70,14,14,8],[88,9,12,-4]].map(([x,y,dx,dy]) => `<path d="M${x} ${y} C ${x+dx*.2-dy*.35} ${y+dy*.2+dx*.35}, ${x+dx*.8-dy*.35} ${y+dy*.8+dx*.35}, ${x+dx} ${y+dy} C ${x+dx*.8+dy*.35} ${y+dy*.8-dx*.35}, ${x+dx*.2+dy*.35} ${y+dy*.2-dx*.35}, ${x} ${y} Z" fill="${color}" opacity=".85"/>`).join("")}</svg>`;
+const dried = `<svg viewBox="0 0 260 360" width="260" height="360"><g fill="none" stroke="#8a7355" stroke-width="2" stroke-linecap="round"><path d="M40 350 C 70 250, 110 160, 170 20"/><path d="M60 330 C 100 240, 160 170, 230 110"/><path d="M48 340 C 50 260, 70 190, 96 120"/></g>${Array.from({length: 22}, (_, i) => { const t = i / 22; const x = 40 + 130 * t + Math.sin(i) * 6; const y = 350 - 330 * t; return `<ellipse cx="${x}" cy="${y}" rx="7" ry="4" fill="${i % 3 ? "#b89bb5" : "#9d7fa0"}" transform="rotate(${-60 + (i % 2) * 40} ${x} ${y})"/>`; }).join("")}${Array.from({length: 14}, (_, i) => { const t = i / 14; const x = 60 + 170 * t; const y = 330 - 220 * t + Math.sin(i * 2) * 4; return `<ellipse cx="${x}" cy="${y}" rx="6" ry="3.5" fill="#c9b1c4" transform="rotate(${-30 + (i % 2) * 50} ${x} ${y})"/>`; }).join("")}</svg>`;
+const photo = (tone = 0) => `<svg viewBox="0 0 120 100"><defs><linearGradient id="s${tone}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9d3b3"/><stop offset="1" stop-color="#d4b38a"/></linearGradient></defs><rect width="120" height="100" fill="url(#s${tone})"/>${tone === 0
+  ? `<circle cx="88" cy="30" r="11" fill="#f3e2c4"/><rect y="56" width="120" height="16" fill="#a98a69"/><path d="M0 70c20-4 40 4 60 0s40 4 60 0v30H0Z" fill="#cfb08a"/><path d="M30 78l-8-26 22 6Z" fill="#9c5f48"/><path d="M33 52 34 82" stroke="#5a4433" stroke-width="1.2"/><circle cx="62" cy="70" r="3.2" fill="#5a4433"/><path d="M62 74v10M58 78h8M62 84l-3 6M62 84l3 6" stroke="#5a4433" stroke-width="1.6" stroke-linecap="round"/><circle cx="72" cy="74" r="2.4" fill="#5a4433"/><path d="M72 77v7M69 80h6M72 84l-2 5M72 84l2 5" stroke="#5a4433" stroke-width="1.3" stroke-linecap="round"/>`
+  : `<rect x="0" y="62" width="120" height="38" fill="#b89470"/><path d="M14 62 V30 L40 14 L66 30 V62Z" fill="#c9a37a"/><path d="M10 32 L40 10 L70 32" stroke="#7a5536" stroke-width="3" fill="none"/><rect x="34" y="40" width="12" height="22" fill="#7a5536"/><rect x="20" y="36" width="9" height="9" fill="#f1dfc0"/><rect x="51" y="36" width="9" height="9" fill="#f1dfc0"/><path d="M86 62 C 86 40, 96 26, 104 24 C 112 26, 116 40, 112 62Z" fill="#8c8a5c"/><rect x="98" y="58" width="4" height="8" fill="#6a4a30"/><circle cx="78" cy="70" r="3" fill="#5a4433"/><path d="M78 73v9M75 76h6M78 82l-2 5M78 82l2 5" stroke="#5a4433" stroke-width="1.4" stroke-linecap="round"/>`
+}<rect width="120" height="100" fill="#7a5a3a" opacity=".14"/></svg>`;
+const heartSvg = `<svg viewBox="0 0 20 28" class="heart"><path d="M10 28 C 4 22, 0 17, 0 10 C 0 4, 5 0, 10 5 C 15 0, 20 4, 20 10 C 20 17, 16 22, 10 28 Z" fill="currentColor"/></svg>`;
+
+const root = document.getElementById("root");
+if (D.mode === "tapa") {
+  root.innerHTML = `
+  <div class="table"></div>
+  <div class="polaroid" style="width:300px;left:60px;top:80px;transform:rotate(-13deg)">${photo(0)}<div class="cap">${D.photoCaption}</div></div>
+  <div class="tape" style="left:150px;top:62px;transform:rotate(-20deg)"></div>
+  <div class="sprig" style="left:880px;top:780px;transform:rotate(18deg)">${dried}</div>
+  <div class="book">
+    <div class="shadow"></div>
+    <div class="back cloth"></div>
+    <div class="pages bottom" style="top:auto;height:16px;bottom:-12px;left:8px;right:4px"></div>
+    <div class="pages" style="left:auto;width:16px;right:-12px;top:12px;bottom:4px"></div>
+    <div class="ribbon"></div>
+    <div class="front cloth">
+      <div class="frame"></div><div class="frame inner"></div>
+      <div class="sprig-corner" style="left:46px;top:48px">${sprig(false, D.ink)}</div>
+      <div class="sprig-corner" style="right:46px;top:48px">${sprig(true, D.ink)}</div>
+      <div class="title">${D.title}</div>
+      <div style="color:var(--ink)">${flourish}</div>
+      <div class="tagline">${D.tagline}</div>
+      ${D.recipientLabel ? `<div style="position:relative;margin-top:40px;font-family:Caveat;font-size:34px">${D.recipientLabel}</div>` : ""}
+      <img class="logo" src="${D.logo}">
+    </div>
+  </div>
+  <div class="pen" style="left:760px;top:250px;transform:rotate(58deg)"></div>`;
+} else {
+  root.innerHTML = `
+  <div class="table"></div>
+  <div class="cup" style="right:-120px;top:-130px"></div>
+  <div class="spread">
+    <div class="drop"></div>
+    <div class="cover cloth"></div>
+    <div class="edge l"></div><div class="edge r"></div>
+    <div class="page l">
+      <div class="chapter">${heartSvg}${D.chapter}</div>
+      <div class="q">${D.question}</div>
+      <div class="lines" style="height:${D.linesH}px"><div class="answer">${D.answer}</div></div>
+      <div class="date">Lo escribí el <b>${D.date}</b></div>
+    </div>
+    <div class="page r">
+      <div class="chapter">${heartSvg}${D.chapter2}</div>
+      <div class="q" style="font-size:22px">${D.question2}</div>
+      <div style="position:relative;height:440px">
+        <div class="polaroid" style="width:330px;left:62px;top:34px;transform:rotate(3deg)">${photo(1)}<div class="cap">${D.photoCaption}</div></div>
+        <div class="tape" style="left:150px;top:18px;transform:rotate(-4deg)"></div>
+      </div>
+    </div>
+    <div class="gutter"></div>
+  </div>
+  <div class="sprig" style="left:-40px;top:860px;transform:rotate(-30deg) scale(.9)">${dried}</div>
+  <div class="pen" style="left:690px;top:850px;transform:rotate(-22deg)"></div>`;
+}
+document.fonts.ready.then(() => { document.body.dataset.ready = "1"; });
+</script>
+</body>
+</html>

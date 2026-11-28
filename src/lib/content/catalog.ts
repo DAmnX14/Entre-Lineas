@@ -34,7 +34,7 @@ const amigos = friendSections();
 const F = 38900; // precio físico base (ARS)
 const P = 12900; // precio PDF base (ARS)
 
-export const SEED_BOOKS: SeedBook[] = [
+const RAW_BOOKS: SeedBook[] = [
   /* ---------------------------------------------------------------- Madres */
   {
     slug: "mama-contame-tu-historia",
@@ -762,6 +762,22 @@ export const SEED_BOOKS: SeedBook[] = [
     stock: 30,
   },
 ];
+
+/**
+ * Precios según la importancia del libro:
+ *  - Más elegidos:                     físico $35.000 · PDF $7.000
+ *  - Regalos especiales y ediciones completas: $32.000 · $6.500
+ *  - Libros estándar (10 capítulos o más):    $29.000 · $6.000
+ *  - Libros breves (menos de 10 capítulos):   $25.000 · $5.000
+ */
+export function tierPrices(b: Pick<SeedBook, "badge" | "sections">) {
+  if (b.badge === "bestseller") return { priceFisico: 35000, pricePdf: 7000 };
+  if (b.badge === "regalo-especial") return { priceFisico: 32000, pricePdf: 6500 };
+  if (b.sections.length >= 10) return { priceFisico: 29000, pricePdf: 6000 };
+  return { priceFisico: 25000, pricePdf: 5000 };
+}
+
+export const SEED_BOOKS: SeedBook[] = RAW_BOOKS.map((b) => ({ ...b, ...tierPrices(b) }));
 
 export type SeedPack = {
   slug: string;

@@ -118,7 +118,7 @@ export async function POST(req: Request) {
     [
       `Hola ${order.name}, recibimos tu pedido ${order.number} por ${money(order.total)}.`,
       d.paymentMethod === "transferencia"
-        ? `Para confirmarlo, transferí el total a ${COMMERCE.bankTransfer.holder}, CBU ${COMMERCE.bankTransfer.cbu} (alias ${COMMERCE.bankTransfer.alias}) y respondé este correo con el comprobante.`
+        ? `Para confirmarlo, transferí el total a ${COMMERCE.bankTransfer.holder}, CVU ${COMMERCE.bankTransfer.cbu} (alias ${COMMERCE.bankTransfer.alias}) y respondé este correo con el comprobante.`
         : "Te avisamos apenas se acredite el pago.",
       `Seguimiento: ${orderUrl(order)}`,
     ].join("\n\n"),

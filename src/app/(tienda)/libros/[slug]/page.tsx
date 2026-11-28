@@ -11,6 +11,7 @@ import { BuyBox } from "@/components/product/BuyBox";
 import { ShareButtons } from "@/components/product/ShareButtons";
 import { BookCard } from "@/components/BookCard";
 import { FavoriteButton } from "@/components/FavoriteButton";
+import { getMockups } from "@/lib/mockups";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -20,7 +21,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return {
     title: book.title,
     description: `${book.tagline} ${book.description}`.slice(0, 160),
-    openGraph: { title: book.title, description: book.tagline, url: `/libros/${book.slug}` },
+    openGraph: {
+      title: book.title,
+      description: book.tagline,
+      url: `/libros/${book.slug}`,
+      ...(getMockups(book.slug) ? { images: [{ url: getMockups(book.slug)!.tapa, width: 1200, height: 1200, alt: book.title }] } : {}),
+    },
   };
 }
 
@@ -50,6 +56,7 @@ export default async function BookPage({ params }: Params) {
     name: book.title,
     description: book.description,
     brand: BRAND.name,
+    ...(getMockups(book.slug) ? { image: `${BRAND.siteUrl}${getMockups(book.slug)!.tapa}` } : {}),
     offers: [
       book.hasFisico && { "@type": "Offer", name: "Libro físico", price: book.priceFisico, priceCurrency: "ARS", availability: book.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", url },
       book.hasPdf && { "@type": "Offer", name: "PDF digital", price: book.pricePdf, priceCurrency: "ARS", availability: "https://schema.org/InStock", url },
@@ -68,7 +75,7 @@ export default async function BookPage({ params }: Params) {
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <Gallery title={book.title} category={book.category} image={book.coverImage} sections={book.sections} />
+            <Gallery title={book.title} category={book.category} image={book.coverImage} sections={book.sections} photos={book.coverImage ? null : getMockups(book.slug)} />
           </div>
 
           <div>

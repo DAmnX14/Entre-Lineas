@@ -230,6 +230,19 @@ function migrate(db: DatabaseSync) {
   if (!cols.includes("status")) db.exec("ALTER TABLE outbox ADD COLUMN status TEXT NOT NULL DEFAULT 'pendiente'");
   if (!cols.includes("error")) db.exec("ALTER TABLE outbox ADD COLUMN error TEXT");
   if (!cols.includes("sent_at")) db.exec("ALTER TABLE outbox ADD COLUMN sent_at TEXT");
+
+  // Migraciones de datos que se aplican una sola vez.
+  db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)");
+  const done = (k: string) => !!db.prepare("SELECT 1 FROM meta WHERE key=?").get(k);
+  const mark = (k: string) => db.prepare("INSERT INTO meta (key,value) VALUES (?, datetime('now'))").run(k);
+
+  if (!done("precios-2026-11-28")) {
+    const upd = db.prepare("UPDATE books SET price_fisico=?, price_pdf=?, compare_fisico=NULL, compare_pdf=NULL WHERE slug=?");
+    db.exec("BEGIN");
+    for (const b of SEED_BOOKS) upd.run(b.priceFisico, b.pricePdf, b.slug);
+    mark("precios-2026-11-28");
+    db.exec("COMMIT");
+  }
 }
 
 function open(): DatabaseSync {

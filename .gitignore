@@ -44,3 +44,4 @@ data/
 storage/
 public/uploads/
 .env*.local
+.mockups-tmp/

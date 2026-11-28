@@ -77,7 +77,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-[8rem_1fr]">
             <dt className="text-ink-soft">Titular</dt>
             <dd>{COMMERCE.bankTransfer.holder}</dd>
-            <dt className="text-ink-soft">CBU</dt>
+            <dt className="text-ink-soft">CVU</dt>
             <dd className="font-mono">{COMMERCE.bankTransfer.cbu}</dd>
             <dt className="text-ink-soft">Alias</dt>
             <dd className="font-mono">{COMMERCE.bankTransfer.alias}</dd>
