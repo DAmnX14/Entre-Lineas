@@ -43,7 +43,7 @@ export const LOGO = {
 };
 
 export const COMMERCE = {
-  freeShippingFrom: 90000,
+  freeShippingFrom: 60000,
   giftWrapPrice: 3900,
   giftCardPrice: 1900,
   pdfLinkDays: 30,
