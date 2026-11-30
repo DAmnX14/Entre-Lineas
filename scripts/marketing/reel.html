@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Reels animados. scripts/marketing/reels.mts llama a render(t) cuadro por cuadro. -->
+<style>
+@font-face { font-family: "Newsreader"; src: url("../../node_modules/@fontsource/newsreader/files/newsreader-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "Newsreader"; src: url("../../node_modules/@fontsource/newsreader/files/newsreader-latin-400-italic.woff2"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Caveat"; src: url("../../node_modules/@fontsource/caveat/files/caveat-latin-400-normal.woff2"); }
+@font-face { font-family: "Figtree"; src: url("../../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2"); font-weight: 300 900; }
+:root { --paper:#f3ebdd; --cream:#fbf7f0; --ink:#3a2a1f; --soft:#6e5a4b; --clay:#a8573d; --line:#dccfbd; --blue:#2f3f66; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Figtree", sans-serif; }
+.serif { font-family: "Newsreader", serif; letter-spacing: -.015em; line-height: 1.06; }
+.hand { font-family: "Caveat", cursive; }
+.layer { position: absolute; inset: 0; will-change: opacity, transform; }
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 100px; }
+.photo { position: absolute; object-fit: cover; }
+.card { position: absolute; background: var(--cream); border-radius: 34px; box-shadow: 0 40px 60px -36px rgba(58,42,31,.5); }
+.ruled { background-image: repeating-linear-gradient(to bottom, transparent 0 78px, var(--line) 78px 80px); }
+.pill { display: inline-block; padding: 26px 46px; border-radius: 999px; background: var(--clay); color: #fff8f1; font-weight: 700; font-size: 40px; }
+.stamp { position: absolute; border-radius: 50%; background: var(--clay); color: #fff; display: grid; place-items: center; text-align: center; font-weight: 800; line-height: .95; box-shadow: 0 14px 24px -10px rgba(58,42,31,.5); }
+.grain::after { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .3; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .28  0 0 0 .18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+</style>
+</head>
+<body class="grain">
+<div id="root"></div>
+<script>
+const D = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const root = document.getElementById("root");
+
+/* ---------- utilidades de animación ---------- */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const out = (x) => 1 - Math.pow(1 - x, 3);
+/** progreso 0→1 entre a y b (en segundos) */
+const p = (t, a, b) => clamp((t - a) / (b - a));
+/** visible entre a y b con fundidos de entrada/salida */
+const vis = (t, a, b, f = 0.4) => Math.min(out(p(t, a, a + f)), 1 - p(t, b - f, b));
+
+const heart = (s = 26) => `<svg width="${s}" height="${s * 1.4}" viewBox="0 0 20 28" style="vertical-align:middle"><path d="M10 28 C 4 22, 0 17, 0 10 C 0 4, 5 0, 10 5 C 15 0, 20 4, 20 10 C 20 17, 16 22, 10 28 Z" fill="var(--clay)"/></svg>`;
+const flourish = (w = 260) => `<svg width="${w}" height="${w * .13}" viewBox="0 0 160 20"><path d="M2 10 C 20 2, 40 2, 66 10 C 74 14, 78 6, 80 10 C 82 14, 86 6, 94 10 C 120 18, 140 18, 158 10" fill="none" stroke="var(--clay)" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+
+/* capas reutilizables */
+function layer(id, html, cls = "layer") {
+  const el = document.createElement("div");
+  el.className = cls;
+  el.id = id;
+  el.innerHTML = html;
+  root.appendChild(el);
+  return el;
+}
+function set(el, o, y = 0, s = 1) {
+  el.style.opacity = o;
+  el.style.transform = `translateY(${y}px) scale(${s})`;
+  el.style.visibility = o <= 0.001 ? "hidden" : "visible";
+}
+
+function endCard(title, sub, extra = "") {
+  return layer("end", `
+    <div class="center" style="height:100%">
+      <img src="${D.logo}" style="width:520px">
+      <div class="serif" style="font-size:84px;margin-top:70px">${title}</div>
+      <div style="font-size:40px;color:var(--soft);margin-top:26px;line-height:1.35">${sub}</div>
+      ${extra}
+      <div style="margin-top:60px"><span class="pill">${D.url}</span></div>
+    </div>`);
+}
+
+/* ---------- reels ---------- */
+const REELS = {
+  /* 1. La pregunta: la respuesta se escribe a mano */
+  pregunta() {
+    const hook = layer("hook", `<div class="center" style="height:100%"><div class="hand" style="font-size:72px;color:var(--clay)">Una pregunta:</div><div class="serif" style="font-size:118px;margin-top:20px">¿Sabés cómo eligió tu mamá tu nombre?</div></div>`);
+    const page = layer("page", `
+      <div class="card" style="left:70px;right:70px;top:300px;bottom:340px;padding:90px 80px">
+        <div style="font-size:32px;font-weight:700;color:var(--clay)">${heart(22)}&nbsp; Cuando te convertiste en mamá</div>
+        <div class="serif" style="font-size:86px;margin-top:40px">¿Cómo eligieron mi nombre?</div>
+        <div class="ruled" style="margin-top:60px;height:${80 * 8}px;position:relative">
+          <div id="answer" class="hand" style="font-size:60px;line-height:80px;color:var(--blue);padding-top:8px"></div>
+        </div>
+      </div>`);
+    const answer = "Tu papá quería Lucía y yo quería Clara. Lo decidimos con una moneda en el pasillo del sanatorio… y ganó la moneda. Pero yo hice trampa.";
+    const msg = layer("msg", `<div class="center" style="height:100%"><div class="serif" style="font-size:110px">Hay respuestas que solo ella tiene.</div></div>`);
+    const photo = layer("photo", `<img class="photo" src="${D.cover}" style="left:0;top:420px;width:1080px;height:1080px">`);
+    const end = endCard("Mamá, contame tu historia", "Un libro para que escriba su vida con su propia letra.", `<div class="hand" style="font-size:56px;color:var(--clay);margin-top:34px">Regaláselo esta Navidad</div>`);
+    return {
+      duration: 16,
+      render(t) {
+        set(hook, vis(t, 0, 2.8), (1 - out(p(t, 0, 0.6))) * 40);
+        set(page, vis(t, 2.6, 9.2), (1 - out(p(t, 2.6, 3.2))) * 60);
+        const n = Math.floor(answer.length * clamp((t - 3.4) / 5));
+        document.getElementById("answer").textContent = answer.slice(0, n);
+        set(msg, vis(t, 9, 11.2), (1 - out(p(t, 9, 9.6))) * 40);
+        const ph = vis(t, 11, 13.2);
+        set(photo, ph, 0, 1 + 0.06 * p(t, 11, 13.2));
+        set(end, out(p(t, 13, 13.6)), (1 - out(p(t, 13, 13.6))) * 40);
+      },
+    };
+  },
+
+  /* 2. Navidad: un libro para cada persona */
+  navidad() {
+    const hook = layer("hook", `<div class="center" style="height:100%"><div class="serif" style="font-size:104px">Este año, no regales otra cosa que termine en un cajón.</div></div>`);
+    const items = D.books.map((b, i) =>
+      layer(`b${i}`, `
+        <img class="photo" src="${b.photo}" style="left:0;top:330px;width:1080px;height:1080px">
+        <div class="center" style="position:absolute;left:0;right:0;top:1450px">
+          <div class="hand" style="font-size:66px;color:var(--clay)">${b.label}</div>
+          <div class="serif" style="font-size:78px;margin-top:6px">${b.title}</div>
+        </div>`),
+    );
+    const promo = layer("promo", `
+      <div class="center" style="height:100%">
+        <div class="hand" style="font-size:80px;color:var(--clay)">Esta Navidad</div>
+        <div class="serif" style="font-size:130px;margin-top:10px">regalá una historia.</div>
+        <div style="margin-top:60px">${flourish(300)}</div>
+        <div style="font-size:44px;color:var(--soft);margin-top:50px;line-height:1.35">Pack Navidad: elegí 3 libros<br>y llevate <b style="color:var(--clay)">20% OFF</b></div>
+      </div>`);
+    const end = endCard("Un regalo que no se compra en ningún lado.", "Libros para completar con recuerdos, en papel o en PDF.", `<div style="font-size:40px;margin-top:34px">Para que llegue a tiempo, pedí antes del <b>15 de diciembre</b>.</div>`);
+    const step = 1.7;
+    return {
+      duration: 15,
+      render(t) {
+        set(hook, vis(t, 0, 2.7), (1 - out(p(t, 0, 0.6))) * 40);
+        items.forEach((el, i) => {
+          const a = 2.5 + i * step;
+          const o = vis(t, a, a + step + 0.3, 0.35);
+          set(el, o, (1 - out(p(t, a, a + 0.5))) * 50, 1 + 0.04 * p(t, a, a + step));
+        });
+        const pa = 2.5 + items.length * step;
+        set(promo, vis(t, pa, pa + 2.6), (1 - out(p(t, pa, pa + 0.5))) * 40);
+        set(end, out(p(t, pa + 2.4, pa + 3)), 0);
+      },
+    };
+  },
+
+  /* 3. Preguntas que nunca le hiciste a tu abuela */
+  abuela() {
+    const bg = layer("bg", `<img class="photo" src="${D.open}" style="inset:0;width:1080px;height:1920px;filter:blur(18px) brightness(1.05);opacity:.35">`);
+    const hook = layer("hook", `<div class="center" style="height:100%"><div class="serif" style="font-size:112px">Preguntas que nunca le hiciste a tu abuela</div><div style="margin-top:50px">${flourish(300)}</div></div>`);
+    const qs = D.questions.map((q, i) =>
+      layer(`q${i}`, `<div class="center" style="height:100%"><div class="serif" style="font-size:180px;color:var(--clay);opacity:.3">${i + 1}</div><div class="serif" style="font-size:92px;margin-top:10px">${q}</div></div>`),
+    );
+    const photo = layer("photo", `<img class="photo" src="${D.cover}" style="left:0;top:420px;width:1080px;height:1080px">`);
+    const end = endCard("Abuela, contame tu historia", "Sus raíces, sus recetas y su manera de ver el mundo. Con árbol familiar incluido.");
+    return {
+      duration: 16,
+      render(t) {
+        bg.style.opacity = 1;
+        set(hook, vis(t, 0, 2.8), (1 - out(p(t, 0, 0.6))) * 40);
+        qs.forEach((el, i) => {
+          const a = 2.6 + i * 2;
+          set(el, vis(t, a, a + 2.1, 0.35), (1 - out(p(t, a, a + 0.5))) * 50);
+        });
+        const pa = 2.6 + qs.length * 2;
+        set(photo, vis(t, pa, pa + 2.2), 0, 1 + 0.05 * p(t, pa, pa + 2.2));
+        set(end, out(p(t, pa + 2, pa + 2.6)), 0);
+      },
+    };
+  },
+
+  /* 4. Cómo funciona en tres pasos */
+  pasos() {
+    const hook = layer("hook", `<div class="center" style="height:100%"><div class="hand" style="font-size:76px;color:var(--clay)">Así de simple</div><div class="serif" style="font-size:120px;margin-top:10px">Cómo regalar una historia</div></div>`);
+    const steps = D.steps.map((s, i) =>
+      layer(`s${i}`, `
+        <img class="photo" src="${s.photo}" style="left:90px;top:300px;width:900px;height:900px;border-radius:34px;box-shadow:0 40px 60px -36px rgba(58,42,31,.5)">
+        <div style="position:absolute;left:90px;right:90px;top:1280px">
+          <div class="serif" style="font-size:150px;color:var(--clay);line-height:1">${i + 1}</div>
+          <div class="serif" style="font-size:80px;margin-top:10px">${s.title}</div>
+          <div style="font-size:40px;color:var(--soft);margin-top:20px;line-height:1.35">${s.text}</div>
+        </div>`),
+    );
+    const end = endCard("Elegí su libro.", "Más de 40 libros para mamá, papá, los abuelos, tu pareja, tus amigos y para vos.");
+    return {
+      duration: 13,
+      render(t) {
+        set(hook, vis(t, 0, 2.4), (1 - out(p(t, 0, 0.6))) * 40);
+        steps.forEach((el, i) => {
+          const a = 2.3 + i * 2.8;
+          set(el, vis(t, a, a + 2.9, 0.35), (1 - out(p(t, a, a + 0.5))) * 50);
+        });
+        set(end, out(p(t, 2.3 + steps.length * 2.8, 2.9 + steps.length * 2.8)), 0);
+      },
+    };
+  },
+};
+
+const reel = REELS[D.reel]();
+window.DURATION = reel.duration;
+window.render = (t) => reel.render(t);
+reel.render(0);
+Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => (document.body.dataset.ready = "1"));
+</script>
+</body>
+</html>
